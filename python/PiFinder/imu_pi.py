@@ -24,7 +24,21 @@ MOVE_CHECK_LEN = 2
 class Imu:
     def __init__(self):
         i2c = board.I2C()
-        self.sensor = adafruit_bno055.BNO055_I2C(i2c)
+        # Try default address 0x28 first, then fallback to 0x29
+        last_err = None
+        for addr in (0x28, 0x29):
+            try:
+                logger.info(f"IMU: attempting BNO055 at I2C address 0x{addr:02X}")
+                self.sensor = adafruit_bno055.BNO055_I2C(i2c, address=addr)
+                logger.info(f"IMU: detected BNO055 at 0x{addr:02X}")
+                break
+            except Exception as e:
+                last_err = e
+                logger.warning(f"IMU: no device at 0x{addr:02X}: {e}")
+                self.sensor = None  # type: ignore[assignment]
+        if self.sensor is None:
+            # Re-raise the last error to trigger upstream fallback
+            raise last_err if last_err else RuntimeError("IMU: BNO055 not found at 0x28 or 0x29")
         self.sensor.mode = adafruit_bno055.IMUPLUS_MODE
         # self.sensor.mode = adafruit_bno055.NDOF_MODE
         cfg = config.Config()
