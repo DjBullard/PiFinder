@@ -999,7 +999,16 @@ if __name__ == "__main__":
             gps_monitor = importlib.import_module("PiFinder.gps_gpsd")
 
     if args.display is not None:
+        # Command-line overrides config/defaults
         display_hardware = args.display.lower()
+    else:
+        # If not provided via CLI, allow config to specify display hardware
+        try:
+            cfg_display = cfg.get_option("display_hardware")  # type: ignore[name-defined]
+        except NameError:
+            cfg_display = None
+        if cfg_display:
+            display_hardware = str(cfg_display).lower()
 
     if args.camera.lower() == "pi":
         rlogger.info("using pi camera")
