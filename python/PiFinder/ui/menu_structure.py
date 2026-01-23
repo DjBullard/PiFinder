@@ -885,6 +885,43 @@ pifinder_menu = {
                     ],
                 },
                 {
+                    "name": _("PiFinder Type"),
+                    "class": UITextMenu,
+                    "select": "single",
+                    "config_option": "screen_direction",
+                    "post_callback": callbacks.restart_pifinder,
+                    "items": [
+                        {
+                            "name": _("Left"),
+                            "value": "left",
+                        },
+                        {
+                            "name": _("Right"),
+                            "value": "right",
+                        },
+                        {
+                            "name": _("Straight"),
+                            "value": "straight",
+                        },
+                        {
+                            "name": _("Flat v3"),
+                            "value": "flat3",
+                        },
+                        {
+                            "name": _("Flat v2"),
+                            "value": "flat",
+                        },
+                        {
+                            "name": _("AS Bloom"),
+                            "value": "as_bloom",
+                        },
+                        {
+                            "name": _("IPS 320"),
+                            "value": "ips320",
+                        },
+                    ],
+                },
+                {
                     "name": _("Mount Type"),
                     "class": UITextMenu,
                     "select": "single",
