@@ -212,29 +212,48 @@ class UIPreview(UIModule):
             image_updated = True
             image_obj = self.camera_image.copy()
 
-            # Resize
+            # Resize to fit current display, preserving square aspect
+            base_dim = min(self.display_class.resX, self.display_class.resY)
             if self.zoom_level == 0:
-                image_obj = image_obj.resize((128, 128))
+                image_obj = image_obj.resize((base_dim, base_dim))
             elif self.zoom_level == 1:
+                # Zoom in moderately: crop center then scale to fit
                 image_obj = image_obj.resize((256, 256))
                 image_obj = image_obj.crop((64, 64, 192, 192))
+                image_obj = image_obj.resize((base_dim, base_dim))
             elif self.zoom_level == 2:
-                # no resize, just crop
+                # Max zoom: crop deeper then scale to fit
                 image_obj = image_obj.crop((192, 192, 320, 320))
+                image_obj = image_obj.resize((base_dim, base_dim))
 
             # Convert to RED
             image_obj = image_obj.convert("RGB")
             image_obj = ImageChops.multiply(image_obj, self.colors.red_image)
             image_obj = ImageOps.autocontrast(image_obj)
 
-            self.screen.paste(image_obj)
+            gamma_adjust = self.config_object.get_option("session.camera_gamma", "Med")
+            if gamma_adjust == "Low":
+                image_obj = Image.eval(image_obj, gamma_correct_low)
+            elif gamma_adjust == "Medium":
+                image_obj = Image.eval(image_obj, gamma_correct_med)
+            elif gamma_adjust == "High":
+                image_obj = Image.eval(image_obj, gamma_correct_high)
+
+            # Center the image on the screen for larger resolutions
+            x_off = int((self.display_class.resX - base_dim) / 2)
+            y_off = int((self.display_class.resY - base_dim) / 2)
+            self.screen.paste(image_obj, (x_off, y_off))
             self.last_update = last_image_time
 
             if self.zoom_level > 0:
                 zoom_number = self.zoom_level * 2
+                # Draw zoom indicator near the bottom dynamically
+                zoom_text = _("Zoom x{zoom_number}").format(zoom_number=zoom_number)
+                z_x = int(self.display_class.resX * 0.6)
+                z_y = self.display_class.resY - self.fonts.bold.height - 2
                 self.draw.text(
-                    (75, 112),
-                    _("Zoom x{zoom_number}").format(zoom_number=zoom_number),
+                    (z_x, z_y),
+                    zoom_text,
                     font=self.fonts.bold.font,
                     fill=self.colors.get(128),
                 )
