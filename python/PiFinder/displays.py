@@ -85,6 +85,24 @@ class DisplayPygame_128(DisplayBase):
         super().__init__()
 
 
+class DisplayPygame_176(DisplayBase):
+    resolution = (176, 176)
+
+    def __init__(self):
+        from luma.emulator.device import pygame
+
+        # init display  (SPI hardware)
+        pygame = pygame(
+            width=176,
+            height=176,
+            rotate=0,
+            mode="RGB",
+            frame_rate=60,
+        )
+        self.device = pygame
+        super().__init__()
+
+
 class DisplayPygame_320(DisplayBase):
     resolution = (320, 240)
 
@@ -164,6 +182,9 @@ class DisplayST7789(DisplayBase):
 def get_display(display_hardware: str) -> DisplayBase:
     if display_hardware == "pg_128":
         return DisplayPygame_128()
+
+    if display_hardware == "pg_176":
+        return DisplayPygame_176()
 
     if display_hardware == "pg_320":
         return DisplayPygame_320()
