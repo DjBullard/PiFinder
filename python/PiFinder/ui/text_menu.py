@@ -73,8 +73,15 @@ class UITextMenu(UIModule):
     def update(self, force=False):
         # clear screen
         self.clear_screen()
-        # Draw current selection hint
-        self.draw.rectangle((-1, 60, 129, 80), outline=self.colors.get(128), width=1)
+        # Draw current selection hint: center band sized to font height and screen width
+        band_height = self.fonts.large.height + 4
+        y0 = 60  # keep existing vertical anchor for now (matches current line layout)
+        y1 = y0 + band_height
+        self.draw.rectangle(
+            (-1, y0, self.display_class.resX + 1, y1),
+            outline=self.colors.get(128),
+            width=1,
+        )
 
         line_number = 0
         line_horiz_pos = 13
