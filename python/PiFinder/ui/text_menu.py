@@ -14,7 +14,6 @@ class UITextMenu(UIModule):
     """
     General module for displaying a scrolling
     text list
-
     """
 
     __help_name__ = "menu"
@@ -73,50 +72,61 @@ class UITextMenu(UIModule):
     def update(self, force=False):
         # clear screen
         self.clear_screen()
-        # Draw current selection hint: center band sized to font height and screen width
-        band_height = self.fonts.large.height + 4
-        y0 = 60  # keep existing vertical anchor for now (matches current line layout)
-        y1 = y0 + band_height
+
+        # Build per-line fonts and positions dynamically based on font heights
+        line_fonts = [
+            self.fonts.base,
+            self.fonts.base,
+            self.fonts.bold,
+            self.fonts.large,
+            self.fonts.bold,
+            self.fonts.base,
+            self.fonts.base,
+        ]
+        start_y = self.display_class.titlebar_height + 20
+        gap_ratio = 0.2  # small gap between lines relative to font height
+        line_positions: list[int] = []
+        cursor_y = start_y
+        for lf in line_fonts:
+            line_positions.append(int(cursor_y))
+            cursor_y += lf.height + int(lf.height * gap_ratio)
+
+        # Draw selection band centered on the focused line (index 3)
+        focus_font = line_fonts[3]
+        band_height = focus_font.height + 4
+        # Slight downward offset to align rectangle with text visual center
+        band_offset = max(1, int(focus_font.height * 0.08))
+        y_center = line_positions[3] + focus_font.height // 2 + band_offset
+        y0 = y_center - band_height // 2
+        y1 = y_center + band_height // 2
         self.draw.rectangle(
             (-1, y0, self.display_class.resX + 1, y1),
             outline=self.colors.get(128),
             width=1,
         )
 
-        line_number = 0
         line_horiz_pos = 13
-
+        line_number = 0
         for i in range(self._current_item_index - 3, self._current_item_index + 4):
             if i >= 0 and i < self.get_nr_of_menu_items():
-                # figure out line position / color / font
-                line_font = self.fonts.base
+                # font and color per line (preserve original feel)
+                line_font = line_fonts[line_number]
                 if line_number == 0:
                     line_color = 96
-                    line_pos = 0
-                if line_number == 1:
+                elif line_number == 1:
                     line_color = 128
-                    line_pos = 13
-                if line_number == 2:
+                elif line_number == 2:
                     line_color = 192
-                    line_font = self.fonts.bold
-                    line_pos = 25
-                if line_number == 3:
+                elif line_number == 3:
                     line_color = 256
-                    line_font = self.fonts.large
-                    line_pos = 40
-                if line_number == 4:
+                elif line_number == 4:
                     line_color = 192
-                    line_font = self.fonts.bold
-                    line_pos = 60
-                if line_number == 5:
+                elif line_number == 5:
                     line_color = 128
-                    line_pos = 76
-                if line_number == 6:
+                else:
                     line_color = 96
-                    line_pos = 89
 
-                # Offset for title
-                line_pos += 20
+                line_pos = line_positions[line_number]
 
                 # figure out line text
                 item_text = str(self._menu_items[i])
