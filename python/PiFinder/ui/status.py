@@ -133,13 +133,18 @@ class UIStatus(UIModule):
         self.last_temp_time = 0
         self.last_IP_time = 0
         self.net = sys_utils.Network()
+        # Calculate available lines dynamically based on resolution and font height
+        available_lines = max(
+            1,
+            int((self.display_class.resY - self.display_class.titlebar_height) / self.fonts.base.height),
+        )
         self.text_layout = TextLayouter(
             "",
             draw=self.draw,
             color=self.colors.get(255),
             colors=self.colors,
             font=self.fonts.base,
-            available_lines=9,
+            available_lines=available_lines,
         )
 
     def update_software(self, option):
@@ -306,7 +311,11 @@ class UIStatus(UIModule):
     def update(self, force=False):
         time.sleep(1 / 30)
         self.update_status_dict()
-        self.draw.rectangle([0, 0, 128, 128], fill=self.colors.get(0))
+        # Clear the full screen area dynamically for any resolution
+        self.draw.rectangle(
+            [0, 0, self.display_class.resX, self.display_class.resY],
+            fill=self.colors.get(0),
+        )
         lines = []
         # Insert IP address here...
         for k, v in self.status_dict.items():
