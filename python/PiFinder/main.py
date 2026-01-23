@@ -342,6 +342,9 @@ def main(
     if cfg.get_option("screen_direction") == "as_bloom":
         display_device.device.rotate = 3
 
+    if cfg.get_option("screen_direction") == "ips320":
+        display_device.device.rotate = 2
+
     # Set user interface language
     lang = cfg.get_option("language", "en")
     langXX = gettext.translation(
