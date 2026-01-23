@@ -90,35 +90,42 @@ class UIPreview(UIModule):
             if self.star_list.shape[0] < self.highlight_count:
                 self.highlight_count = self.star_list.shape[0]
 
+            # Scale positions and lengths relative to a 128px baseline
+            base_dim = min(self.display_class.resX, self.display_class.resY)
+            scale = base_dim / 128.0
+
             for _i in range(self.highlight_count):
                 raw_y, raw_x = self.star_list[_i]
-                star_x = int(raw_x / 4)
-                star_y = int(raw_y / 4)
+                # Centroids come from a larger image; map down then scale up
+                star_x = int((raw_x / 4) * scale)
+                star_y = int((raw_y / 4) * scale)
 
                 x_direction = 1
-                x_text_offset = 6
+                x_text_offset = int(6 * scale)
                 y_direction = 1
-                y_text_offset = -12
+                y_text_offset = int(-12 * scale)
 
-                if star_x > 108:
+                # Keep label inside right margin
+                if star_x > int(base_dim - (20 * scale)):
                     x_direction = -1
-                    x_text_offset = -10
-                if star_y < 38:
+                    x_text_offset = int(-10 * scale)
+                # Keep label away from top edge
+                if star_y < int(38 * scale):
                     y_direction = -1
-                    y_text_offset = 1
+                    y_text_offset = int(1 * scale)
 
                 self.draw.line(
                     [
-                        (star_x, star_y - (4 * y_direction)),
-                        (star_x, star_y - (12 * y_direction)),
+                        (star_x, star_y - int(4 * y_direction * scale)),
+                        (star_x, star_y - int(12 * y_direction * scale)),
                     ],
                     fill=self.colors.get(128),
                 )
 
                 self.draw.line(
                     [
-                        (star_x + (4 * x_direction), star_y),
-                        (star_x + (12 * x_direction), star_y),
+                        (star_x + int(4 * x_direction * scale), star_y),
+                        (star_x + int(12 * x_direction * scale), star_y),
                     ],
                     fill=self.colors.get(128),
                 )
