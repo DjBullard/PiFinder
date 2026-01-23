@@ -177,8 +177,10 @@ class UIChart(UIModule):
                     ra_h, ra_m, ra_s = calc_utils.ra_to_hms(self.solution["RA"])
                     dec_d, dec_m, dec_s = calc_utils.dec_to_dms(self.solution["Dec"])
                     ra_dec_disp = f"{ra_h:02d}:{ra_m:02d}:{ra_s:02d} / {dec_d:02d}°{dec_m:02d}:{dec_s}"
+                    # Draw near the bottom, accounting for font height
+                    y_pos = self.display_class.resY - self.fonts.base.height - 2
                     self.draw.text(
-                        (0, 114),
+                        (0, y_pos),
                         ra_dec_disp,
                         font=self.fonts.base.font,
                         fill=self.colors.get(255),
@@ -189,8 +191,9 @@ class UIChart(UIModule):
                     ra_dec_disp = (
                         f"{self.solution['RA']:0>6.2f} / {self.solution['Dec']:0>5.2f}"
                     )
+                    y_pos = self.display_class.resY - self.fonts.base.height - 2
                     self.draw.text(
-                        (0, 114),
+                        (0, y_pos),
                         ra_dec_disp,
                         font=self.fonts.base.font,
                         fill=self.colors.get(255),
