@@ -618,24 +618,46 @@ class UIRADecEntry(UIModule):
         # Layout configuration (DPI-scaled)
         self.layout = LayoutConfig()
         s = getattr(self.display_class, "ui_scale", 1.0)
+        pad = max(1, int(2 * s))
         # Scale dimensions
         self.field_height = int(round(self.layout.FIELD_HEIGHT * s))
         self.field_width = int(round(self.layout.FIELD_WIDTH * s))
         self.field_gap = int(round(self.layout.FIELD_GAP * s))
-        # Scale positions and anchor below titlebar
-        self.label_x = int(round(self.layout.LABEL_X * s))
-        self.field_start_x = int(round(self.layout.FIELD_START_X * s))
-        self.ra_label_y = self.display_class.titlebar_height + int(round(self.layout.RA_LABEL_Y * s))
-        self.ra_y = self.display_class.titlebar_height + int(round(self.layout.RA_Y * s))
-        self.dec_label_y = self.display_class.titlebar_height + int(round(self.layout.DEC_LABEL_Y * s))
-        self.dec_y = self.display_class.titlebar_height + int(round(self.layout.DEC_Y * s))
-        self.epoch_label_y = self.display_class.titlebar_height + int(round(self.layout.EPOCH_LABEL_Y * s))
-        self.epoch_y = self.display_class.titlebar_height + int(round(self.layout.EPOCH_Y * s))
         # Other constants
         self.layout_mixed_width = int(round(self.layout.MIXED_DECIMAL_FIELD_WIDTH * s))
         self.layout_format_indicator_offset = int(round(self.layout.FORMAT_INDICATOR_OFFSET * s))
         self.bottom_bar_height = int(round(self.layout.BOTTOM_BAR_HEIGHT * s))
         self.cursor_width = max(1, int(round(self.layout.CURSOR_WIDTH * s)))
+
+        # Scale positions and anchor below titlebar using font metrics
+        self.label_x = int(round(self.layout.LABEL_X * s))
+        self.field_start_x = int(round(self.layout.FIELD_START_X * s))
+
+        # Compute vertical positions dynamically to avoid footer overlap
+        vgap = max(2, int(4 * s))
+        available_bottom = self.height - self.bottom_bar_height - pad
+
+        self.ra_y = self.display_class.titlebar_height + pad
+        self.dec_y = self.ra_y + self.field_height + vgap
+        self.epoch_y = self.dec_y + self.field_height + vgap
+
+        # Compact spacing if epoch would overlap the bottom bar
+        while self.epoch_y + self.field_height > available_bottom and vgap > 1:
+            vgap -= 1
+            self.dec_y = self.ra_y + self.field_height + vgap
+            self.epoch_y = self.dec_y + self.field_height + vgap
+
+        if self.epoch_y + self.field_height > available_bottom:
+            # Reduce top padding as a last resort
+            pad = 1
+            self.ra_y = self.display_class.titlebar_height + pad
+            self.dec_y = self.ra_y + self.field_height + vgap
+            self.epoch_y = self.dec_y + self.field_height + vgap
+
+        # Labels align with field centers
+        self.ra_label_y = self.ra_y
+        self.dec_label_y = self.dec_y
+        self.epoch_label_y = self.epoch_y
 
     def _sync_from_logic(self):
         state = self.logic.get_current_state()
@@ -910,8 +932,21 @@ class UIRADecEntry(UIModule):
         else:
             line1 = f"{square_icon}{_('Format')} {arrow_icons}{_('Nav')}"
         line2 = f"{back_icon}{_('Cancel')} {go_icon}{_('Go ')} -{_('Del')}"
-        self.draw.text((2, bar_y + 2), line1, font=self.base.font, fill=self.red)
-        self.draw.text((2, bar_y + 12), line2, font=self.base.font, fill=self.red)
+        # Bottom-anchored lines to avoid clipping at small DPIs
+        ui_scale = getattr(self.display_class, "ui_scale", 1.0)
+        bottom_margin = max(10, int(6 * ui_scale))
+        line2_y = self.height - self.base.height - bottom_margin
+        line1_y = line2_y - (self.base.height + bottom_margin)
+        # Ensure lines stay within bottom bar area
+        if line1_y < bar_y + bottom_margin:
+            line1_y = bar_y + bottom_margin
+            line2_y = line1_y + self.base.height + bottom_margin
+        # Cap line2 to remain within screen bounds
+        if line2_y > self.height - 1:
+            line2_y = self.height - 1 - self.base.height
+            line1_y = line2_y - (self.base.height + bottom_margin)
+        self.draw.text((2, line1_y), line1, font=self.base.font, fill=self.red)
+        self.draw.text((2, line2_y), line2, font=self.base.font, fill=self.red)
 
     def validate_field(self, field_index, value):
         """Validate the entered value for the given field"""
