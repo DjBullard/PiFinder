@@ -17,21 +17,21 @@ class UITimeEntry(UIModule):
             _("ss"),
         ]  # TRANSLATORS: Place holders for hours, minutes, seconds in time entry
 
-        # Screen setup
-        self.width = 128
-        self.height = 128
+        # Screen setup: use current display resolution
+        self.width = self.display_class.resX
+        self.height = self.display_class.resY
         self.red = self.colors.get(255)
         self.black = self.colors.get(0)
         self.half_red = self.colors.get(128)
-        self.screen = Image.new("RGB", (self.width, self.height), "black")
-        self.draw = ImageDraw.Draw(self.screen)
         self.bold = self.fonts.bold
 
-        # Layout constants - updated to center the boxes
-        self.text_y = 25
-        self.box_width = 25
-        self.box_height = 20
-        self.box_spacing = 15
+        # Layout constants (DPI-scaled) and anchored under titlebar
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        pad = max(2, int(3 * s))
+        self.text_y = self.display_class.titlebar_height + pad
+        self.box_width = int(round(25 * s))
+        self.box_height = int(round(20 * s))
+        self.box_spacing = int(round(15 * s))
 
         # Calculate start_x to center the boxes on screen
         total_width = (3 * self.box_width) + (2 * self.box_spacing)
@@ -91,43 +91,50 @@ class UITimeEntry(UIModule):
 
     def draw_local_time_note(self):
         # Add a note about local time
-        note_y = self.text_y + self.box_height + 10
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        note_y = self.text_y + self.box_height + int(round(10 * s))
         self.draw.text(
-            (10, note_y),
+            (int(round(10 * s)), note_y),
             _("Enter Local Time"),
             font=self.fonts.base.font,
             fill=self.red,  # Brighter color for better visibility
         )
-        return note_y + 15  # Return the Y position after this element
+        return note_y + int(round(15 * s))  # Return the Y position after this element
 
     def draw_separator(self, start_y):
         # Draw a separator line before the legend
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        margin = int(round(10 * s))
         self.draw.line(
-            [(10, start_y), (self.width - 10, start_y)], fill=self.half_red, width=1
+            [(margin, start_y), (self.width - margin, start_y)],
+            fill=self.half_red,
+            width=1,
         )
-        return start_y + 5  # Return the Y position after the separator
+        return start_y + max(1, int(round(5 * s)))  # Return the Y position after the separator
 
     def draw_legend(self, start_y):
         legend_y = start_y
         # Still using full red for better visibility but smaller font
         legend_color = self.red
 
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        margin = int(round(10 * s))
         self.draw.text(
-            (10, legend_y),
+            (margin, legend_y),
             _("  Next box"),  # Right
             font=self.fonts.base.font,  # Using base font
             fill=legend_color,
         )
-        legend_y += 12  # Standard spacing
+        legend_y += self.fonts.base.height  # Font-driven spacing
         self.draw.text(
-            (10, legend_y),
+            (margin, legend_y),
             _("  Done"),  # Left
             font=self.fonts.base.font,
             fill=legend_color,
         )
-        legend_y += 12  # Standard spacing
+        legend_y += self.fonts.base.height  # Font-driven spacing
         self.draw.text(
-            (10, legend_y),
+            (margin, legend_y),
             _("󰍴  Delete/Previous"),  # minus
             font=self.fonts.base.font,
             fill=legend_color,
@@ -182,7 +189,8 @@ class UITimeEntry(UIModule):
             self.custom_callback(self, time_str)
 
     def update(self, force=False):
-        self.draw.rectangle((0, 0, 128, 128), fill=self.black)
+        # Clear to full display resolution
+        self.draw.rectangle((0, 0, self.width, self.height), fill=self.black)
 
         # Draw title
         # self.draw.text(
@@ -196,7 +204,7 @@ class UITimeEntry(UIModule):
 
         # Draw additional elements with proper positioning
         note_y = self.draw_local_time_note()
-        separator_y = self.draw_separator(note_y + 15)
+        separator_y = self.draw_separator(note_y + max(1, int(round(15 * getattr(self.display_class, "ui_scale", 1.0)))))
         self.draw_legend(separator_y)
 
         if self.shared_state:
