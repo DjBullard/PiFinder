@@ -38,7 +38,11 @@ class Imu:
                 self.sensor = None  # type: ignore[assignment]
         if self.sensor is None:
             # Re-raise the last error to trigger upstream fallback
-            raise last_err if last_err else RuntimeError("IMU: BNO055 not found at 0x28 or 0x29")
+            raise (
+                last_err
+                if last_err
+                else RuntimeError("IMU: BNO055 not found at 0x28 or 0x29")
+            )
         self.sensor.mode = adafruit_bno055.IMUPLUS_MODE
         # self.sensor.mode = adafruit_bno055.NDOF_MODE
         cfg = config.Config()

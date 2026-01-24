@@ -336,7 +336,9 @@ class UIGPSStatus(UIModule):
                 from_y = time_y + detail_height + line_pad
             else:
                 bottom_margin = max(2, int(self.display_class.ui_scale))
-                time_y = self.display_class.resY - (2 * detail_height) - (2 * bottom_margin)
+                time_y = (
+                    self.display_class.resY - (2 * detail_height) - (2 * bottom_margin)
+                )
                 from_y = self.display_class.resY - detail_height - bottom_margin
 
             self.draw.text(

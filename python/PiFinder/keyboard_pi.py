@@ -95,18 +95,16 @@ class KeyboardPi(KeyboardInterface):
             28: self.SQUARE,
             78: self.MINUS,
             74: self.PLUS,
-            
             # 8BitDo letter-based D-pad mapping (Rotated CCW 90 degrees)
-            18: self.UP,         # KEY_E -> LEFT
-            33: self.DOWN,       # KEY_F -> RIGHT
-            32: self.LEFT,       # KEY_D -> DOWN
-            46: self.RIGHT,      # KEY_C -> UP
+            18: self.UP,  # KEY_E -> LEFT
+            33: self.DOWN,  # KEY_F -> RIGHT
+            32: self.LEFT,  # KEY_D -> DOWN
+            46: self.RIGHT,  # KEY_C -> UP
             # Buttons
-            37: self.SQUARE,     # KEY_K -> L
-            38: self.LNG_SQUARE, # KEY_L -> L2
-            24: self.PLUS,       # KEY_O -> PLUS
-            49: self.MINUS,      # KEY_N -> MINUS
-
+            37: self.SQUARE,  # KEY_K -> L
+            38: self.LNG_SQUARE,  # KEY_L -> L2
+            24: self.PLUS,  # KEY_O -> PLUS
+            49: self.MINUS,  # KEY_N -> MINUS
         }
 
         while True:

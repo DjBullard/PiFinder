@@ -1,4 +1,3 @@
-from PIL import Image, ImageDraw
 from PiFinder.ui.base import UIModule
 from PiFinder.db.objects_db import ObjectsDatabase
 from PiFinder.ui.object_list import UIObjectList
@@ -179,11 +178,23 @@ class UITextEntry(UIModule):
             self.draw.rectangle(
                 [x, y, x + key_size[0], y + key_size[1]], outline=self.half_red, width=1
             )
+<<<<<<< HEAD
             self.draw.text(
                 (x + 2, y), str(num), font=self.fonts.base.font, fill=self.half_red
             )
             self.draw.text(
                 (x + 2, y + 8),
+=======
+            # Text positions relative to key size
+            tx = x + 2
+            ty_num = y + 1
+            ty_lbl = y + max(8, int(key_h * 0.4))
+            self.draw.text(
+                (tx, ty_num), str(num), font=self.fonts.base.font, fill=self.half_red
+            )
+            self.draw.text(
+                (tx, ty_lbl),
+>>>>>>> d14c110 (Refactor code for improved readability and consistency in formatting across multiple modules)
                 letters[1],
                 font=self.fonts.bold.font,
                 fill=self.colors.get(192),
