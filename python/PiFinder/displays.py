@@ -35,6 +35,7 @@ class DisplayBase:
     resolution = (128, 128)
     color_mask = RED_RGB
     titlebar_height = 17
+    dpi = 121  # baseline physical pixel density for 128x128 OLED
     base_font_size = 10
     bold_font_size = 12
     small_font_size = 8
@@ -44,6 +45,8 @@ class DisplayBase:
 
     def __init__(self):
         self.colors = Colors(self.color_mask, self.resolution)
+        # physical scaling factor relative to baseline 121 DPI
+        self.ui_scale = self.dpi / 121.0
         self.fonts = Fonts(
             self.base_font_size,
             self.bold_font_size,
@@ -67,6 +70,7 @@ class DisplayBase:
 
 class DisplayPygame_128(DisplayBase):
     resolution = (128, 128)
+    dpi = 121
 
     def __init__(self):
         from luma.emulator.device import pygame
@@ -87,6 +91,7 @@ class DisplayPygame_128(DisplayBase):
 
 class DisplayPygame_176(DisplayBase):
     resolution = (176, 176)
+    dpi = 130
 
     def __init__(self):
         from luma.emulator.device import pygame
@@ -105,6 +110,7 @@ class DisplayPygame_176(DisplayBase):
 
 class DisplayPygame_320(DisplayBase):
     resolution = (320, 240)
+    dpi = 199
 
     def __init__(self):
         from luma.emulator.device import pygame
@@ -123,6 +129,7 @@ class DisplayPygame_320(DisplayBase):
 
 class DisplaySSD1351(DisplayBase):
     resolution = (128, 128)
+    dpi = 121
 
     def __init__(self):
         # init display  (SPI hardware)
@@ -145,6 +152,7 @@ class DisplaySSD1351(DisplayBase):
 
 class DisplayST7789_128(DisplayBase):
     resolution = (128, 128)
+    dpi = 121
 
     def __init__(self):
         # init display  (SPI hardware)
@@ -161,11 +169,12 @@ class DisplayST7789_128(DisplayBase):
 class DisplayST7789(DisplayBase):
     resolution = (320, 240)
     titlebar_height = 22
-    base_font_size = 16
-    bold_font_size = 19
-    small_font_size = 13
-    large_font_size = 24
-    huge_font_size = 70
+    dpi = 199
+    # base_font_size = 16
+    # bold_font_size = 19
+    # small_font_size = 13
+    # large_font_size = 24
+    # huge_font_size = 70
 
     def __init__(self):
         # init display  (SPI hardware)

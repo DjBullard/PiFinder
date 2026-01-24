@@ -84,7 +84,15 @@ class UITextMenu(UIModule):
             self.fonts.base,
         ]
         start_y = self.display_class.titlebar_height + 20
-        gap_ratio = 0.2  # small gap between lines relative to font height
+        # Gap scales with physical DPI via display ui_scale
+        # denser on higher DPI to fit more lines while staying readable
+        scale = getattr(self.display_class, "ui_scale", 1.0)
+        if scale < 1.15:
+            gap_ratio = 0.18
+        elif scale < 1.4:
+            gap_ratio = 0.15
+        else:
+            gap_ratio = 0.12
         line_positions: list[int] = []
         cursor_y = start_y
         for lf in line_fonts:
