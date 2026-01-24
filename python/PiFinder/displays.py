@@ -168,7 +168,7 @@ class DisplayST7789_128(DisplayBase):
 
 class DisplayST7789(DisplayBase):
     resolution = (320, 240)
-    # titlebar_height = 22
+    titlebar_height = 22
     dpi = 199
     base_font_size = 20  # Increase base font size
     bold_font_size = 24  # Increase bold font size
