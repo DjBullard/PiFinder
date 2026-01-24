@@ -256,21 +256,23 @@ class MenuManager:
             # all marking menus
             self.marking_menu_bg = self.stack[-1].screen.copy()
         if self.marking_menu_stack != []:
+            radius = int(round(39 * self.display_class.ui_scale))
             marking_menu_image = render_marking_menu(
                 self.marking_menu_bg.copy(),
                 self.marking_menu_stack[-1],
                 self.display_class,
-                39,
+                radius,
             )
             self.update_screen(marking_menu_image)
 
     def flash_marking_menu_option(self, option: MarkingMenuOption) -> None:
         assert self.marking_menu_bg is not None, ""
+        radius = int(round(39 * self.display_class.ui_scale))
         marking_menu_image = render_marking_menu(
             self.marking_menu_bg.copy(),
             self.marking_menu_stack[-1],
             self.display_class,
-            39,
+            radius,
             option,
         )
         self.update_screen(marking_menu_image)
