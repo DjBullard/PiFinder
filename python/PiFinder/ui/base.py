@@ -129,11 +129,22 @@ class UIModule:
             except FileNotFoundError:
                 break
 
-            # help_image_list.append(
-            #    convert_image_to_mode(help_image, self.colors.mode)
-            # )
-
-            help_image_list.append(make_red(help_image, self.colors))
+            # Scale and letterbox help image to the current display resolution
+            dest_w, dest_h = self.display_class.resolution
+            src_w, src_h = help_image.size
+            if src_w != dest_w or src_h != dest_h:
+                scale = min(dest_w / src_w, dest_h / src_h)
+                new_w = max(1, int(round(src_w * scale)))
+                new_h = max(1, int(round(src_h * scale)))
+                resized = help_image.resize((new_w, new_h))
+                tinted = make_red(resized, self.colors)
+                canvas = Image.new("RGB", (dest_w, dest_h))
+                paste_x = (dest_w - new_w) // 2
+                paste_y = (dest_h - new_h) // 2
+                canvas.paste(tinted, (paste_x, paste_y))
+                help_image_list.append(canvas)
+            else:
+                help_image_list.append(make_red(help_image, self.colors))
 
         if help_image_list == []:
             return None
