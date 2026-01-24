@@ -47,12 +47,21 @@ class DisplayBase:
         self.colors = Colors(self.color_mask, self.resolution)
         # physical scaling factor relative to baseline 121 DPI
         self.ui_scale = self.dpi / 121.0
+        # scale title bar height to maintain physical consistency across displays
+        self.titlebar_height = max(1, int(round(self.titlebar_height * self.ui_scale)))
+        # scale font sizes by ui_scale to maintain physical parity across displays
+        scaled_base = max(1, int(round(self.base_font_size * self.ui_scale)))
+        scaled_bold = max(1, int(round(self.bold_font_size * self.ui_scale)))
+        scaled_small = max(1, int(round(self.small_font_size * self.ui_scale)))
+        scaled_large = max(1, int(round(self.large_font_size * self.ui_scale)))
+        scaled_huge = max(1, int(round(self.huge_font_size * self.ui_scale)))
+
         self.fonts = Fonts(
-            self.base_font_size,
-            self.bold_font_size,
-            self.small_font_size,
-            self.large_font_size,
-            self.huge_font_size,
+            scaled_base,
+            scaled_bold,
+            scaled_small,
+            scaled_large,
+            scaled_huge,
             self.resolution[0],
         )
 
