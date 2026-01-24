@@ -241,15 +241,19 @@ class UIObjectDetails(UIModule):
 
     def _render_pointing_instructions(self):
         # Pointing Instructions
+        ui_scale = getattr(self.display_class, "ui_scale", 1.0)
+        base_x = int(round(10 * ui_scale))
+        y1 = int(round(70 * ui_scale))
+        y2 = int(round(90 * ui_scale))
         if self.shared_state.solution() is None:
             self.draw.text(
-                (10, 70),
+                (base_x, y1),
                 _("No solve"),  # TRANSLATORS: No solve yet... (Part 1/2)
                 font=self.fonts.large.font,
                 fill=self.colors.get(255),
             )
             self.draw.text(
-                (10, 90),
+                (base_x, y2),
                 _("yet{elipsis}").format(
                     elipsis="." * int(self._elipsis_count / 10)
                 ),  # TRANSLATORS: No solve yet... (Part 2/2)
@@ -263,13 +267,13 @@ class UIObjectDetails(UIModule):
 
         if not self.shared_state.altaz_ready():
             self.draw.text(
-                (10, 70),
+                (base_x, y1),
                 _("Searching"),  # TRANSLATORS: Searching for GPS (Part 1/2)
                 font=self.fonts.large.font,
                 fill=self.colors.get(255),
             )
             self.draw.text(
-                (10, 90),
+                (base_x, y2),
                 _("for GPS{elipsis}").format(
                     elipsis="." * int(self._elipsis_count / 10)
                 ),  # TRANSLATORS: Searching for GPS (Part 2/2)
@@ -283,13 +287,13 @@ class UIObjectDetails(UIModule):
 
         if not self._check_catalog_initialized():
             self.draw.text(
-                (10, 70),
+                (base_x, y1),
                 _("Calculating"),
                 font=self.fonts.large.font,
                 fill=self.colors.get(255),
             )
             self.draw.text(
-                (10, 90),
+                (base_x, y2),
                 _(f"positions{'.' * int(self._elipsis_count / 10)}"),
                 font=self.fonts.large.font,
                 fill=self.colors.get(255),
@@ -404,15 +408,16 @@ class UIObjectDetails(UIModule):
 
         if self.object_display_mode == DM_DESC or self.object_display_mode == DM_LOCATE:
             # catalog and entry field i.e. NGC-311
+            ui_scale = getattr(self.display_class, "ui_scale", 1.0)
             self.refresh_designator()
             desc_available_lines = 4
             desig = self.texts["designator"]
-            desig.draw((0, 20))
+            desig.draw((0, int(round(20 * ui_scale))))
 
             # Object TYPE and Constellation i.e. 'Galaxy    PER'
             typeconst = self.texts.get("type-const")
             if typeconst:
-                typeconst.draw((0, 36))
+                typeconst.draw((0, int(round(36 * ui_scale))))
 
         if self.object_display_mode == DM_LOCATE:
             self._render_pointing_instructions()
@@ -420,7 +425,8 @@ class UIObjectDetails(UIModule):
         elif self.object_display_mode == DM_DESC:
             # Object Magnitude and size i.e. 'Mag:4.0   Sz:7"'
             magsize = self.texts.get("magsize")
-            posy = 52
+            ui_scale = getattr(self.display_class, "ui_scale", 1.0)
+            posy = int(round(52 * ui_scale))
             if magsize and magsize.text.strip():
                 if self.object:
                     # check for visibility and adjust mag/size text color
@@ -433,16 +439,16 @@ class UIObjectDetails(UIModule):
                             # Not really visible
                             magsize.set_color = self.colors.get(128)
                 magsize.draw((0, posy))
-                posy += 17
+                posy += int(round(17 * ui_scale))
             else:
-                posy += 3
+                posy += int(round(3 * ui_scale))
                 desc_available_lines += 1  # extra lines for description
 
             # Common names for this object, i.e. M13 -> Hercules cluster
             aka = self.texts.get("aka")
             if aka and aka.text.strip():
                 aka.draw((0, posy))
-                posy += 11
+                posy += int(round(11 * ui_scale))
             else:
                 desc_available_lines += 1  # extra lines for description
 
