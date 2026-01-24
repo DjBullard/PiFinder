@@ -461,9 +461,14 @@ class UIObjectList(UITextMenu):
         return line_number_modifiers[line_number]
 
     @cache
-    def line_position(self, line_number, title_offset=20):
-        line_number_positions = [0, 13, 25, 42, 60, 76, 89]
-        return line_number_positions[line_number] + title_offset
+    def line_position(self, line_number, title_offset=None):
+        # Base positions originally tuned for 128x128; scale by UI DPI
+        base_offsets = [0, 13, 25, 42, 60, 76, 89]
+        ui_scale = getattr(self.display_class, "ui_scale", 1.0)
+        if title_offset is None:
+            # Start just below the (scaled) title bar, with a small margin
+            title_offset = self.display_class.titlebar_height + int(round(3 * ui_scale))
+        return int(round(title_offset + base_offsets[line_number] * ui_scale))
 
     def active(self):
         # trigger refilter
@@ -479,7 +484,8 @@ class UIObjectList(UITextMenu):
 
     def update(self, force: bool = False) -> None:
         self.clear_screen()
-        begin_x = 12
+        ui_scale = getattr(self.display_class, "ui_scale", 1.0)
+        begin_x = int(round(12 * ui_scale))
 
         # Check if loading just completed and refresh if so
         is_loading = self.catalogs.is_loading()
@@ -565,8 +571,17 @@ class UIObjectList(UITextMenu):
                 font=self.fonts.bold.font,
                 fill=self.colors.get(intensity),
             )
-        # Draw current selection hint
-        self.draw.rectangle((-1, 60, 129, 80), outline=self.colors.get(128), width=1)
+        # Draw current selection hint around the focused line
+        focus_line_pos = self.line_position(3)
+        pad = int(round(2 * ui_scale))
+        line_height = self.fonts.bold.height
+        sel_top = focus_line_pos - pad
+        sel_bottom = focus_line_pos + line_height + pad
+        self.draw.rectangle(
+            (-1, sel_top, self.display.width + 1, sel_bottom),
+            outline=self.colors.get(128),
+            width=1,
+        )
         line_number, line_pos = 0, 0
         line_color = None
         for i in range(self._current_item_index - 3, self._current_item_index + 4):
@@ -592,10 +607,10 @@ class UIObjectList(UITextMenu):
                 line_bg = 32 if is_focus else 0
                 marker = self.get_marker(_menu_item.obj_type, line_color, line_bg)
                 if marker is not None:
-                    self.screen.paste(marker, (0, line_pos + 2))
+                    self.screen.paste(marker, (0, line_pos + int(round(2 * ui_scale))))
 
                 # calculate start of both pieces of text
-                begin_x = 12
+                begin_x = int(round(12 * ui_scale))
                 begin_x2 = begin_x + (len(item_name) + 1) * line_font.width
 
                 # draw first text
