@@ -615,19 +615,27 @@ class UIRADecEntry(UIModule):
         self.bold = self.fonts.bold
         self.base = self.fonts.base
 
-        # Layout configuration
+        # Layout configuration (DPI-scaled)
         self.layout = LayoutConfig()
-        self.field_height = self.layout.FIELD_HEIGHT
-        self.label_x = self.layout.LABEL_X
-        self.field_start_x = self.layout.FIELD_START_X
-        self.ra_label_y = self.layout.RA_LABEL_Y
-        self.ra_y = self.layout.RA_Y
-        self.dec_label_y = self.layout.DEC_LABEL_Y
-        self.dec_y = self.layout.DEC_Y
-        self.epoch_label_y = self.layout.EPOCH_LABEL_Y
-        self.epoch_y = self.layout.EPOCH_Y
-        self.field_width = self.layout.FIELD_WIDTH
-        self.field_gap = self.layout.FIELD_GAP
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        # Scale dimensions
+        self.field_height = int(round(self.layout.FIELD_HEIGHT * s))
+        self.field_width = int(round(self.layout.FIELD_WIDTH * s))
+        self.field_gap = int(round(self.layout.FIELD_GAP * s))
+        # Scale positions and anchor below titlebar
+        self.label_x = int(round(self.layout.LABEL_X * s))
+        self.field_start_x = int(round(self.layout.FIELD_START_X * s))
+        self.ra_label_y = self.display_class.titlebar_height + int(round(self.layout.RA_LABEL_Y * s))
+        self.ra_y = self.display_class.titlebar_height + int(round(self.layout.RA_Y * s))
+        self.dec_label_y = self.display_class.titlebar_height + int(round(self.layout.DEC_LABEL_Y * s))
+        self.dec_y = self.display_class.titlebar_height + int(round(self.layout.DEC_Y * s))
+        self.epoch_label_y = self.display_class.titlebar_height + int(round(self.layout.EPOCH_LABEL_Y * s))
+        self.epoch_y = self.display_class.titlebar_height + int(round(self.layout.EPOCH_Y * s))
+        # Other constants
+        self.layout_mixed_width = int(round(self.layout.MIXED_DECIMAL_FIELD_WIDTH * s))
+        self.layout_format_indicator_offset = int(round(self.layout.FORMAT_INDICATOR_OFFSET * s))
+        self.bottom_bar_height = int(round(self.layout.BOTTOM_BAR_HEIGHT * s))
+        self.cursor_width = max(1, int(round(self.layout.CURSOR_WIDTH * s)))
 
     def _sync_from_logic(self):
         state = self.logic.get_current_state()
@@ -690,7 +698,7 @@ class UIRADecEntry(UIModule):
     def _get_mixed_decimal_positions(self):
         """Get field positions for Mixed/Decimal formats (2 coordinate fields + epoch)"""
         positions = []
-        field_width = self.layout.MIXED_DECIMAL_FIELD_WIDTH
+        field_width = self.layout_mixed_width
 
         # RA and DEC fields
         positions.append((self.field_start_x, self.ra_y, field_width))
@@ -813,7 +821,7 @@ class UIRADecEntry(UIModule):
             else:
                 cursor_x = base_text_x + (width - text_width) // 2 + text_width
             self.cursor.draw(
-                self.screen, cursor_x, y, self.layout.CURSOR_WIDTH, self.field_height
+                self.screen, cursor_x, y, self.cursor_width, self.field_height
             )
 
     def _draw_field_labels(self):
@@ -879,7 +887,7 @@ class UIRADecEntry(UIModule):
 
     def draw_bottom_bar(self):
         """Draw bottom bar with navigation instructions"""
-        bar_y = self.height - self.layout.BOTTOM_BAR_HEIGHT
+        bar_y = self.height - self.bottom_bar_height
 
         # Draw separator line
         self.draw.line(
