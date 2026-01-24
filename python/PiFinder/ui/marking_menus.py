@@ -96,6 +96,11 @@ def render_marking_menu(
     # Draw menu
     menu_image = Image.new("RGB", display_class.resolution)
 
+    # Choose a font for menu labels: smaller on higher DPI to avoid clipping
+    s = getattr(display_class, "ui_scale", 1.0)
+    # Use an intermediate font at higher DPI to avoid clipping
+    menu_label_font = display_class.fonts.bold if s > 1.0 else display_class.fonts.large
+
     # Pie slices....
     for i, menu_item in enumerate(menu_items):
         menu_draw = ImageDraw.Draw(menu_image)
@@ -126,7 +131,7 @@ def render_marking_menu(
         menu_text = render_menu_item(
             menu_item,
             i,
-            display_class.fonts.large,
+            menu_label_font,
             text_color,
             display_class.resolution,
             radius,
