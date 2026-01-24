@@ -130,15 +130,18 @@ class UILog(UIModule):
 
         self.reset_config()
 
-    def draw_stars(self, horiz_pos, star_count):
+    def draw_stars(self, y_pos, star_count, star_font=None):
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        # Use provided font or default to large; fonts are already DPI-scaled
+        star_font = star_font or self.fonts.large
+        left_margin = int(round(20 * s))
+        spacing = int(round(star_font.width * 1.1))
         for i in range(5):
-            star_color = 64
-            if star_count > i:
-                star_color = 255
+            star_color = 255 if star_count > i else 64
             self.draw.text(
-                (i * 15 + 20, horiz_pos),
+                (left_margin + i * spacing, y_pos),
                 self._STAR,
-                font=self.fonts.large.font,
+                font=star_font.font,
                 fill=self.colors.get(star_color),
             )
 
@@ -177,63 +180,118 @@ class UILog(UIModule):
             )
             return self.screen_update()
 
-        horiz_pos = self.display_class.titlebar_height
+        s = getattr(self.display_class, "ui_scale", 1.0)
+        pad_small = max(1, int(round(2 * s)))
+        label_font = self.fonts.large
+        # Slightly larger stars on higher DPI
+        if s >= 1.4:
+            star_font = self.fonts.bold
+        else:
+            star_font = self.fonts.large
+
+        # Compact layout dynamically for small screens and distribute spacing
+        y_start = self.display_class.titlebar_height + pad_small
+        # Ensure room for descenders at bottom (e.g., 'p')
+        bottom_margin = max(3, int(round(3 * s)))
+
+        def heights(lf, sf):
+            return [
+                lf.height,  # SAVE
+                lf.height,  # Observability
+                sf.height,  # stars
+                lf.height,  # Appeal
+                sf.height,  # stars
+                lf.height,  # Conditions
+                lf.height,  # Eyepiece
+            ]
+
+        blocks = heights(label_font, star_font)
+        gaps = 6
+        avail = self.display_class.resY - y_start - bottom_margin
+
+        needed = sum(blocks) + pad_small * gaps
+        if needed > avail:
+            pad_small = 1
+            needed = sum(blocks) + pad_small * gaps
+        if needed > avail:
+            label_font = self.fonts.base
+            star_font = self.fonts.base
+            blocks = heights(label_font, star_font)
+            needed = sum(blocks) + pad_small * gaps
+        if needed > avail:
+            pad_small = 0
+            needed = sum(blocks) + pad_small * gaps
+
+        # Distribute any remaining slack evenly across gaps
+        pads = [pad_small] * gaps
+        if needed < avail and gaps > 0:
+            extra = avail - needed
+            per_gap = extra // gaps
+            rem = extra % gaps
+            pads = [pad_small + per_gap + (1 if i < rem else 0) for i in range(gaps)]
+        # Tighten spacing around star rows specifically
+        # gaps order: after SAVE, after Observability, after stars1, after Appeal, after stars2, after Conditions
+        for idx in [2, 4]:
+            pads[idx] = max(0, pads[idx] - 1)
+
+        y = y_start
 
         # Target Name
         self.draw.text(
-            (10, horiz_pos),
+            (10, y),
             _("SAVE Log"),
-            font=self.fonts.large.font,
+            font=label_font.font,
             fill=self.colors.get(255),
         )
         if self.menu_index == 0:
-            self.draw_menu_pointer(horiz_pos)
-        horiz_pos += 18
+            self.draw_menu_pointer(y)
+        y += label_font.height + pads[0]
 
         # Observability
         self.draw.text(
-            (10, horiz_pos),
+            (10, y),
             _("Observability"),
-            font=self.fonts.large.font,
+            font=label_font.font,
             fill=self.colors.get(192),
         )
         if self.menu_index == 1:
-            self.draw_menu_pointer(horiz_pos)
-        horiz_pos += 14
-        self.draw_stars(horiz_pos, self.log_observability)
-        horiz_pos += 11
+            self.draw_menu_pointer(y)
+        y += label_font.height + pads[1]
+        self.draw_stars(y, self.log_observability, star_font)
+        # advance by star row height (tight spacing)
+        y += star_font.height + pads[2]
 
         # Appeal
         self.draw.text(
-            (10, horiz_pos),
+            (10, y),
             _("Appeal"),
-            font=self.fonts.large.font,
+            font=label_font.font,
             fill=self.colors.get(192),
         )
         if self.menu_index == 2:
-            self.draw_menu_pointer(horiz_pos)
-        horiz_pos += 14
-        self.draw_stars(horiz_pos, self.log_appeal)
-        horiz_pos += 15
+            self.draw_menu_pointer(y)
+        y += label_font.height + pads[3]
+        self.draw_stars(y, self.log_appeal, star_font)
+        y += star_font.height + pads[4]
 
         self.draw.text(
-            (10, horiz_pos),
+            (10, y),
             _("Conditions..."),
-            font=self.fonts.large.font,
+            font=label_font.font,
             fill=self.colors.get(192),
         )
         if self.menu_index == 3:
-            self.draw_menu_pointer(horiz_pos)
-        horiz_pos += 17
+            self.draw_menu_pointer(y)
+        y += label_font.height + pads[5]
 
         self.draw.text(
-            (10, horiz_pos),
+            (10, y),
             _("Eyepiece..."),
-            font=self.fonts.large.font,
+            font=label_font.font,
             fill=self.colors.get(192),
         )
         if self.menu_index == 4:
-            self.draw_menu_pointer(horiz_pos)
+            self.draw_menu_pointer(y)
 
         return self.screen_update()
 
