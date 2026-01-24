@@ -136,7 +136,10 @@ class UIStatus(UIModule):
         # Calculate available lines dynamically based on resolution and font height
         available_lines = max(
             1,
-            int((self.display_class.resY - self.display_class.titlebar_height) / self.fonts.base.height),
+            int(
+                (self.display_class.resY - self.display_class.titlebar_height)
+                / self.fonts.base.height
+            ),
         )
         self.text_layout = TextLayouter(
             "",

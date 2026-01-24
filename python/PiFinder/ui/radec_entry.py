@@ -625,7 +625,9 @@ class UIRADecEntry(UIModule):
         self.field_gap = int(round(self.layout.FIELD_GAP * s))
         # Other constants
         self.layout_mixed_width = int(round(self.layout.MIXED_DECIMAL_FIELD_WIDTH * s))
-        self.layout_format_indicator_offset = int(round(self.layout.FORMAT_INDICATOR_OFFSET * s))
+        self.layout_format_indicator_offset = int(
+            round(self.layout.FORMAT_INDICATOR_OFFSET * s)
+        )
         self.bottom_bar_height = int(round(self.layout.BOTTOM_BAR_HEIGHT * s))
         self.cursor_width = max(1, int(round(self.layout.CURSOR_WIDTH * s)))
 

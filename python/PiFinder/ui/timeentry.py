@@ -1,4 +1,3 @@
-from PIL import Image, ImageDraw
 from PiFinder.ui.base import UIModule
 
 
@@ -110,7 +109,9 @@ class UITimeEntry(UIModule):
             fill=self.half_red,
             width=1,
         )
-        return start_y + max(1, int(round(5 * s)))  # Return the Y position after the separator
+        return start_y + max(
+            1, int(round(5 * s))
+        )  # Return the Y position after the separator
 
     def draw_legend(self, start_y):
         legend_y = start_y
@@ -204,7 +205,10 @@ class UITimeEntry(UIModule):
 
         # Draw additional elements with proper positioning
         note_y = self.draw_local_time_note()
-        separator_y = self.draw_separator(note_y + max(1, int(round(15 * getattr(self.display_class, "ui_scale", 1.0)))))
+        separator_y = self.draw_separator(
+            note_y
+            + max(1, int(round(15 * getattr(self.display_class, "ui_scale", 1.0))))
+        )
         self.draw_legend(separator_y)
 
         if self.shared_state:

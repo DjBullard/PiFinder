@@ -140,7 +140,9 @@ def render_marking_menu(
 
     # offset menu text down to center of menu area
     offset_menu_image = Image.new("RGB", display_class.resolution)
-    offset_menu_image.paste(menu_image, (0, int(round(display_class.titlebar_height / 2))))
+    offset_menu_image.paste(
+        menu_image, (0, int(round(display_class.titlebar_height / 2)))
+    )
 
     # Inner Circle
     menu_draw = ImageDraw.Draw(offset_menu_image)
