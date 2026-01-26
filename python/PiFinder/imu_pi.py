@@ -35,7 +35,7 @@ class Imu:
             except Exception as e:
                 last_err = e
                 logger.warning(f"IMU: no device at 0x{addr:02X}: {e}")
-                self.sensor = None  # type: ignore[assignment]
+                self.sensor = None
         if self.sensor is None:
             # Re-raise the last error to trigger upstream fallback
             raise (

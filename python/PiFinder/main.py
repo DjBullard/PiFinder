@@ -1007,7 +1007,7 @@ if __name__ == "__main__":
     else:
         # If not provided via CLI, allow config to specify display hardware
         try:
-            cfg_display = cfg.get_option("display_hardware")  # type: ignore[name-defined]
+            cfg_display = cfg.get_option("display_hardware")
         except NameError:
             cfg_display = None
         if cfg_display:
