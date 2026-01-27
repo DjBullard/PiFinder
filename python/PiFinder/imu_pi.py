@@ -68,6 +68,16 @@ class Imu:
                 adafruit_bno055.AXIS_REMAP_POSITIVE,
                 adafruit_bno055.AXIS_REMAP_POSITIVE,
             )
+        elif cfg.get_option("screen_direction") == "ips320":
+            self.sensor.axis_remap = (
+            adafruit_bno055.AXIS_REMAP_Y,  # New X comes from physical Y
+            adafruit_bno055.AXIS_REMAP_Z,  # New Y comes from physical Z
+            adafruit_bno055.AXIS_REMAP_X,  # New Z comes from physical X
+            # Signs depend on arrow directions - need to verify empirically
+            adafruit_bno055.AXIS_REMAP_POSITIVE,
+            adafruit_bno055.AXIS_REMAP_POSITIVE,
+            adafruit_bno055.AXIS_REMAP_POSITIVE,
+        )
         else:
             self.sensor.axis_remap = (
                 adafruit_bno055.AXIS_REMAP_Z,
